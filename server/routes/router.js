@@ -12,4 +12,6 @@ router.post('/deleteUser/:id',controller.deleteUser)
 
 router.get('/fetchAllUsers',controller.getAllUsers)
 
+router.get('/googleAuth',controller.googleAuth)
+
 module.exports = router;

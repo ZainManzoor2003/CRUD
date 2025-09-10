@@ -73,7 +73,13 @@
     cursor: pointer;
     transition: background-color 0.3s;
 }
+.form-box button:nth-child(2n){
+    background-color: red;
+}
 
 .form-box button:hover {
     background-color: #0056b3;
+}
+.form-box button:nth-child(2n):hover {
+    background-color: rgb(172, 5, 5);
 }

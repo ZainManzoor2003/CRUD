@@ -5,6 +5,7 @@ import Form from './components/form/Form'
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { setUsers } from './features/users/UserSlice';
+import { GoogleOAuthProvider } from '@react-oauth/google';
 
 function App() {
   const users = useSelector((state) => state.allUsers.value)
@@ -25,7 +26,9 @@ function App() {
 
   return (
     <>
-      <Form onUserAdded={fetchUsers} />
+      <GoogleOAuthProvider clientId='189705254988-ngv0edpk8pl08h4h8m6a7ob1gi50bgq1.apps.googleusercontent.com'>
+        <Form onUserAdded={fetchUsers} />
+      </GoogleOAuthProvider>
       <AllUsers users={users} onDeleteSuccess={fetchUsers} />
     </>
   )
