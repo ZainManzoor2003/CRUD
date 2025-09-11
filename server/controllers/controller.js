@@ -9,7 +9,7 @@ const addUser = async (req, res) => {
     try {
         const user = await userSchema.findOne({ email });
         if (user) {
-            res.status(500).send({ mes: 'User Already Registered with this mail' })
+            res.status(200).send({ mes: 'User Already Registered with this mail' })
         }
         else {
             await userSchema({ name, email, number, gender }).save()

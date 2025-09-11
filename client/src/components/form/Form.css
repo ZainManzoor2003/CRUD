@@ -23,7 +23,7 @@
 .form-box form {
     display: flex;
     flex-direction: column;
-    gap: 15px;
+    gap: 10px;
 }
 
 .form-box label {
@@ -82,4 +82,9 @@
 }
 .form-box button:nth-child(2n):hover {
     background-color: rgb(172, 5, 5);
+}
+
+span{
+    color: rgba(255, 0, 0, 0.705);
+    font-size: 13px;
 }

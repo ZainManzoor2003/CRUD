@@ -1,55 +1,40 @@
-import React, { useState } from 'react'
+import React from 'react'
 import './Form.css'
 import axios from '../../config/axiosConfig'
 import { useGoogleLogin } from '@react-oauth/google'
+import { useFormik } from 'formik'
+import { userSchema } from '../../schemas/userSchema'
 
 export default function Form({ onUserAdded }) {
 
-    const [formData, setFormData] = useState({
+    const initialValues = {
         name: '',
         email: '',
         number: '',
         gender: ''
-    })
-
-    const handleChange = (e) => {
-        const { name, value } = e.target
-
-        setFormData((prev) => ({
-            ...prev,
-            [name]: value,
-        }));
     }
 
-
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-
-        if (formData.user != '' && formData.number != '' && formData.email != '' && formData.gender != '') {
-
+    const { values, errors, touched, handleBlur, handleChange, handleSubmit } = useFormik({
+        initialValues,
+        validationSchema: userSchema,
+        onSubmit: async (values, action) => {
             try {
-                const response = await axios.post('/addUser', formData);
+                const response = await axios.post('/addUser', values);
 
                 if (response.status === 201 || response.status === 200) {
                     alert(response.data.mes);
                     if (onUserAdded) onUserAdded();
-                    // Optionally reset form
-                    setFormData({
-                        name: '',
-                        email: '',
-                        number: '',
-                        gender: '',
-                    });
 
                 } else {
                     alert('Something went wrong!');
                 }
+                action.resetForm()
             } catch (error) {
-                console.error('Error adding user:', error);
-                alert('Failed to add user');
+                alert('Error adding user:',error.message);
             }
-        } else { alert('Any Field is missing') }
-    };
+        }
+    })
+    console.log(errors)
 
     const responseGoogle = async (authResult) => {
         try {
@@ -76,15 +61,21 @@ export default function Form({ onUserAdded }) {
     return (
         <div className="form-container">
             <div className="form-box">
-                <form>
+                <form onSubmit={handleSubmit}>
                     <label htmlFor="name">Name</label>
-                    <input type="text" name="name" id="name" onChange={handleChange} value={formData.name} />
+                    <input type="text" name="name" id="name"
+                        onChange={handleChange} value={values.name} onBlur={handleBlur} />
+                    {errors.name && touched.name ? <span>{errors.name}</span> : null}
 
                     <label htmlFor="email">Email</label>
-                    <input type="email" name="email" id="email" onChange={handleChange} value={formData.email} />
+                    <input type="email" name="email" id="email"
+                        onChange={handleChange} value={values.email} onBlur={handleBlur} />
+                    {errors.email && touched.email ? <span>{errors.email}</span> : null}
 
                     <label htmlFor="number">Number</label>
-                    <input type="number" name="number" id="number" onChange={handleChange} value={formData.number} />
+                    <input type="text" name="number" id="number"
+                        onChange={handleChange} value={values.number} onBlur={handleBlur} />
+                    {errors.number && touched.number ? <span>{errors.number}</span> : null}
 
                     <label>Gender</label>
                     <div className="gender-group">
@@ -93,7 +84,7 @@ export default function Form({ onUserAdded }) {
                                 type="radio"
                                 name="gender"
                                 value="Male"
-                                checked={formData.gender === 'Male'}
+                                checked={values.gender === 'Male'}
                                 onChange={handleChange}
                             />
                             Male
@@ -103,14 +94,15 @@ export default function Form({ onUserAdded }) {
                                 type="radio"
                                 name="gender"
                                 value="Female"
-                                checked={formData.gender === 'Female'}
+                                checked={values.gender === 'Female'}
                                 onChange={handleChange}
                             />
                             Female
                         </label>
                     </div>
+                    {errors.gender && touched.gender ? <span>{errors.gender}</span> : null}
 
-                    <button type="submit" onClick={handleSubmit}>Submit</button>
+                    <button type="submit">Submit</button>
                     <button type="button" onClick={handleGoogleLogin}>Sign In With Google</button>
                 </form>
             </div>

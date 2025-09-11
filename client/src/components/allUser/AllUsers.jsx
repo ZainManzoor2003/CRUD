@@ -1,40 +1,41 @@
 import React, { useEffect, useState } from 'react'
 import './AllUsers.css'
 import axios from '../../config/axiosConfig'
+import { useFormik } from 'formik';
+import { userSchema } from '../../schemas/userSchema';
 
 export default function AllUsers({ users, onDeleteSuccess }) {
 
-     const [showEditModal, setShowEditModal] = useState(false);
-    const [editData, setEditData] = useState({
+    const [showEditModal, setShowEditModal] = useState(false);
+    const initialValues = {
         _id: '',
-        name: '',
         email: '',
+        name: '',
         number: '',
         gender: ''
-    });
+    };
 
-   
+    const { values, errors, touched, handleBlur, handleChange, handleSubmit, setValues } = useFormik({
+        initialValues,
+        validationSchema: userSchema,
+        onSubmit: async (values, action) => {
+            try {
+                await axios.put(`/editUser/${values._id}`, values);
+                setShowEditModal(false);
+                if (onDeleteSuccess) onDeleteSuccess() // Refresh users
+                action.resetForm()
+            } catch (error) {
+                alert('Error adding user:', error.message);
+            }
+        }
+    })
+    console.log(errors)
+
+
 
     const handleEdit = (user) => {
-        setEditData(user);
+        setValues(user);
         setShowEditModal(true);
-    };
-
-    // Handle Input Change
-    const handleEditChange = (e) => {
-        const { name, value } = e.target;
-        setEditData((prev) => ({ ...prev, [name]: value }));
-    };
-
-   const handleUpdate = async (e) => {
-        e.preventDefault();
-        try {
-            await axios.put(`/editUser/${editData._id}`, editData);
-            setShowEditModal(false);
-            if (onDeleteSuccess) onDeleteSuccess() // Refresh users
-        } catch (error) {
-            console.error('Error updating user:', error);
-        }
     };
 
     const handleDelete = async (id) => {
@@ -56,51 +57,56 @@ export default function AllUsers({ users, onDeleteSuccess }) {
 
     return (
         <>
-        <div className="user-grid-container">
-            {users.map((user) => (
-                <div className="user-card" key={user._id}>
-                    <h3>{user.name}</h3>
-                    <p><strong>Email:</strong> {user.email}</p>
-                    <p><strong>Number:</strong> {user.number}</p>
-                    <p><strong>Gender:</strong> {user.gender}</p>
-                    <div className="card-actions">
-                        <button className="edit-btn" onClick={() => handleEdit(user)}>Edit</button>
-                        <button className="delete-btn" onClick={() => handleDelete(user._id)}>Delete</button>
+            <div className="user-grid-container">
+                {users.map((user) => (
+                    <div className="user-card" key={user._id}>
+                        <h3>{user.name}</h3>
+                        <p><strong>Email:</strong> {user.email}</p>
+                        <p><strong>Number:</strong> {user.number}</p>
+                        <p><strong>Gender:</strong> {user.gender}</p>
+                        <div className="card-actions">
+                            <button className="edit-btn" onClick={() => handleEdit(user)}>Edit</button>
+                            <button className="delete-btn" onClick={() => handleDelete(user._id)}>Delete</button>
+                        </div>
                     </div>
-                </div>
-            ))}
-        </div>
-        {showEditModal && (
+                ))}
+            </div>
+            {showEditModal && (
                 <div className="modal-overlay">
                     <div className="modal-form">
                         <h2>Edit User</h2>
-                        <form onSubmit={handleUpdate}>
+                        <form onSubmit={handleSubmit}>
                             <label>Name</label>
                             <input
                                 type="text"
                                 name="name"
-                                value={editData.name}
-                                onChange={handleEditChange}
+                                value={values.name}
+                                onChange={handleChange}
+                                onBlur={handleBlur}
                                 required
                             />
+                            {errors.name && touched.name ? <span>{errors.name}</span> : null}
 
                             <label>Email</label>
                             <input
                                 type="email"
                                 name="email"
-                                value={editData.email}
-                                onChange={handleEditChange}
+                                value={values.email}
+                                onChange={handleChange}
+                                onBlur={handleBlur}
                                 disabled
                             />
 
                             <label>Number</label>
                             <input
-                                type="number"
+                                type="text"
                                 name="number"
-                                value={editData.number}
-                                onChange={handleEditChange}
+                                value={values.number}
+                                onChange={handleChange}
+                                onBlur={handleBlur}
                                 required
                             />
+                            {errors.number && touched.number ? <span>{errors.number}</span> : null}
 
                             <label>Gender</label>
                             <div className="gender-group">
@@ -109,8 +115,8 @@ export default function AllUsers({ users, onDeleteSuccess }) {
                                         type="radio"
                                         name="gender"
                                         value="Male"
-                                        checked={editData.gender === 'Male'}
-                                        onChange={handleEditChange}
+                                        checked={values.gender === 'Male'}
+                                        onChange={handleChange}
                                     />
                                     Male
                                 </label>
@@ -119,12 +125,13 @@ export default function AllUsers({ users, onDeleteSuccess }) {
                                         type="radio"
                                         name="gender"
                                         value="Female"
-                                        checked={editData.gender === 'Female'}
-                                        onChange={handleEditChange}
+                                        checked={values.gender === 'Female'}
+                                        onChange={handleChange}
                                     />
                                     Female
                                 </label>
                             </div>
+                            {errors.gender && touched.gender ? <span>{errors.gender}</span> : null}
 
                             <div className="modal-buttons">
                                 <button type="submit" className="edit-btn">Update</button>
@@ -134,6 +141,6 @@ export default function AllUsers({ users, onDeleteSuccess }) {
                     </div>
                 </div>
             )}
-            </>
+        </>
     )
 }
