@@ -4,7 +4,7 @@ import axios from '../../config/axiosConfig'
 import { useFormik } from 'formik';
 import { userSchema } from '../../schemas/userSchema';
 
-export default function AllUsers({ users, onDeleteSuccess }) {
+export default function AllUsers({ users, onDeleteSuccess,setLoading }) {
 
     const [showEditModal, setShowEditModal] = useState(false);
     const initialValues = {
@@ -19,6 +19,7 @@ export default function AllUsers({ users, onDeleteSuccess }) {
         initialValues,
         validationSchema: userSchema,
         onSubmit: async (values, action) => {
+            setLoading(true)
             try {
                 await axios.put(`/editUser/${values._id}`, values);
                 setShowEditModal(false);
@@ -27,6 +28,7 @@ export default function AllUsers({ users, onDeleteSuccess }) {
             } catch (error) {
                 alert('Error adding user:', error.message);
             }
+            setLoading(false)
         }
     })
     console.log(errors)
@@ -39,13 +41,13 @@ export default function AllUsers({ users, onDeleteSuccess }) {
     };
 
     const handleDelete = async (id) => {
+        setLoading(true)
         try {
             const response = await axios.post(`/deleteUser/${id}`);
 
             if (response.status === 201 || response.status === 200) {
                 alert(response.data.mes);
                 if (onDeleteSuccess) onDeleteSuccess();
-                // Optionally reset form
             } else {
                 alert('Something went wrong!');
             }
@@ -53,6 +55,7 @@ export default function AllUsers({ users, onDeleteSuccess }) {
             console.error('Error deleting user:', error);
             alert('Failed to delete user');
         }
+        setLoading(false)
     }
 
     return (

@@ -1,11 +1,13 @@
-import React from 'react'
+import React, { useState } from 'react'
 import './Form.css'
 import axios from '../../config/axiosConfig'
 import { useGoogleLogin } from '@react-oauth/google'
 import { useFormik } from 'formik'
 import { userSchema } from '../../schemas/userSchema'
 
-export default function Form({ onUserAdded }) {
+export default function Form({ onUserAdded, setLoading }) {
+
+
 
     const initialValues = {
         name: '',
@@ -18,6 +20,7 @@ export default function Form({ onUserAdded }) {
         initialValues,
         validationSchema: userSchema,
         onSubmit: async (values, action) => {
+            setLoading(true)
             try {
                 const response = await axios.post('/addUser', values);
 
@@ -30,13 +33,16 @@ export default function Form({ onUserAdded }) {
                 }
                 action.resetForm()
             } catch (error) {
-                alert('Error adding user:',error.message);
+                alert('Error adding user:', error.message);
             }
+            setLoading(false)
+
         }
     })
     console.log(errors)
 
     const responseGoogle = async (authResult) => {
+        setLoading(true)
         try {
             if (authResult['code']) {
                 const response = await axios.get(`/googleAuth?code=${authResult['code']}`)
@@ -51,6 +57,7 @@ export default function Form({ onUserAdded }) {
         } catch (error) {
             console.log('Error whie requesting google code ', error.message)
         }
+        setLoading(false)
     }
 
     const handleGoogleLogin = useGoogleLogin({

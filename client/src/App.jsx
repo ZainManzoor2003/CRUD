@@ -6,8 +6,10 @@ import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { setUsers } from './features/users/UserSlice';
 import { GoogleOAuthProvider } from '@react-oauth/google';
+import Spinner from './components/Spinner/Spinner';
 
 function App() {
+   const [loading, setLoading] = useState(false);
   const users = useSelector((state) => state.allUsers.value)
   const dispatch = useDispatch()
   const fetchUsers = async () => {
@@ -26,10 +28,11 @@ function App() {
 
   return (
     <>
+      {loading && <Spinner />}
       <GoogleOAuthProvider clientId='189705254988-ngv0edpk8pl08h4h8m6a7ob1gi50bgq1.apps.googleusercontent.com'>
-        <Form onUserAdded={fetchUsers} />
+        <Form onUserAdded={fetchUsers} setLoading={setLoading}/>
       </GoogleOAuthProvider>
-      <AllUsers users={users} onDeleteSuccess={fetchUsers} />
+      <AllUsers users={users} onDeleteSuccess={fetchUsers} setLoading={setLoading}/>
     </>
   )
 }
