@@ -13,12 +13,14 @@ function App() {
   const users = useSelector((state) => state.allUsers.value)
   const dispatch = useDispatch()
   const fetchUsers = async () => {
+    setLoading(true)
     try {
       const response = await axios.get('http://localhost:3001/fetchAllUsers');
       dispatch(setUsers(response.data));
     } catch (error) {
       console.error('Failed to fetch users:', error);
     }
+    setLoading(false)
   };
 
   // Fetch all users on component mount
